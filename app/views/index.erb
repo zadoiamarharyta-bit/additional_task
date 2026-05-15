@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ruby MVP Player</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #222; color: #fff; }
+        .player-box { background: #333; padding: 20px; border-radius: 8px; max-width: 400px; }
+    </style>
+</head>
+<body>
+
+<div class="player-box">
+    <h2>Зараз грає: <span id="track-title"><%= @first_track.title %></span></h2>
+    
+    <audio id="audio-player" controls src="<%= @first_track.url %>" data-id="<%= @first_track.id %>"></audio>
+    
+    <p>Гучність: <span id="volume-display"><%= @settings.default_volume %></span>%</p>
+    <button id="next-btn">Наступний трек</button>
+</div>
+
+<script>
+    const player = document.getElementById('audio-player');
+    const titleDisplay = document.getElementById('track-title');
+    const volumeDisplay = document.getElementById('volume-display');
+    const nextBtn = document.getElementById('next-btn');
+
+
+    player.volume = <%= @settings.default_volume %> / 100;
+
+    player.addEventListener('volumechange', () => {
+        volumeDisplay.innerText = Math.round(player.volume * 100);
+    });
+ function playNext() {
+        const currentId = player.getAttribute('data-id');
+        
+        fetch(`/api/next_track/${currentId}`)
+            .then(response => response.json())
+            .then(data => {
+               
+                titleDisplay.innerText = data.title;
+                player.src = data.url;
+                player.setAttribute('data-id', data.id);
+                player.play();
+            });
+    }
+
+    nextBtn.addEventListener('click', playNext);
+    player.addEventListener('ended', playNext);
+</script>
+
+</body>
+</html>
